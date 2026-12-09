@@ -39,7 +39,8 @@ spec track.
 
 ### Quick track
 
-1. Implement directly from the backlog item.
+1. Implement directly from the backlog item, following the worktree and
+   subagent rules in step 5.2.
 2. Verify every acceptance criterion.
 3. Add an entry under `Unreleased` in `specs/changelog.md`.
 4. Remove the item from `specs/backlog.md`.
@@ -86,7 +87,10 @@ Questions and ask. Never guess about anything that changes behavior.
 
 1. Set `status: In progress` and update the row in `progress.md`.
 2. Use the branch and commit conventions from `principles.md` (default
-   `feat/T-<id>-<slug>`, `feat(T-<id>): <summary>`).
+   `feat/T-<id>-<slug>`, `feat(T-<id>): <summary>`). Execute the task in a
+   separate Git worktree to avoid conflicts with other Claude Code sessions
+   running in parallel. Use subagents to split and execute tasks in parallel
+   wherever possible.
 3. Work through the tasks in order. Tick a task only after running its Verify
    step and seeing it pass.
 4. Before deviating from the spec, update the spec and add a dated line to its

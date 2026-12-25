@@ -75,6 +75,9 @@ Project agents live in `.claude/agents/`. Delegate when the process is large but
 - `code-reviewer`: after finishing a change, before committing.
 - `test-runner`: to run tests/lint/format checks without flooding context.
 
+To build several approved items at once, or one item that splits into independent
+parts, use the `parallel-implement` skill.
+
 ## Workflow
 
 - For unfamiliar features, don't write from scratch. First search GitHub for open-source implementations, compare approaches, then pick one and start. Summarize which approach you chose and why before implementing.

@@ -90,10 +90,12 @@ Questions and ask. Never guess about anything that changes behavior.
 2. Use the branch and commit conventions from `principles.md` (default
    `feat/T-<id>-<slug>`, `feat(T-<id>): <summary>`). Execute the task in a
    separate Git worktree to avoid conflicts with other Claude Code sessions
-   running in parallel. Use subagents to split and execute tasks in parallel
-   wherever possible.
-3. Work through the tasks in order. Tick a task only after running its Verify
-   step and seeing it pass.
+   running in parallel. If the item has at least two parts that touch different
+   files and don't depend on each other, implement them with parallel subagents:
+   follow "Splitting one item" in the `parallel-implement` skill. Skip this if
+   you are a subagent yourself.
+3. Otherwise work through the tasks in order. Either way, tick a task only after
+   running its Verify step and seeing it pass.
 4. Before deviating from the spec, update the spec and add a dated line to its
    Progress Log. A small design/task change needs only the log line; a change to
    requirements or scope sends the spec back to **Draft** for re-approval.

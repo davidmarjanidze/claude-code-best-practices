@@ -201,14 +201,15 @@ sessions, and proposes a script, skill or hook for those worth automating.
 
 ### What's here
 
-| Path                             | Purpose                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `CLAUDE.md`                      | Project memory loaded every session: commands, style, workflow rules.            |
-| `specs/`                         | Source of truth: principles, roadmap, backlog, progress, specs, ADRs.            |
-| `.claude/skills/implement-spec/` | Skill Claude loads when you ask it to implement or plan a spec task.             |
-| `.claude/skills/retro/`          | `/retro`: mines recent sessions for slow searches, stale docs and repeated work. |
-| `.claude/skills/ui-verify/`      | Before/after screenshots for visual changes.                                     |
-| `.claude/agents/`                | `code-reviewer`, `oss-researcher` and `test-runner` subagents.                   |
+| Path                                 | Purpose                                                      |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `CLAUDE.md`                          | Project memory loaded every session: commands, style, rules. |
+| `specs/`                             | Source of truth: principles, roadmap, backlog, specs, ADRs.  |
+| `.claude/skills/implement-spec/`     | Plans or implements a spec task.                             |
+| `.claude/skills/parallel-implement/` | Builds several items, or parts of one, with subagents.       |
+| `.claude/skills/retro/`              | `/retro`: finds slow searches, stale docs and repeated work. |
+| `.claude/skills/ui-verify/`          | Before/after screenshots for visual changes.                 |
+| `.claude/agents/`                    | `code-reviewer`, `oss-researcher`, `test-runner`.            |
 
 Use it in a new project by copying `CLAUDE.md`, `specs/` and `.claude/` into
 the project root, then filling in `specs/principles.md` and `specs/roadmap.md`.
@@ -240,6 +241,8 @@ the project root, then filling in `specs/principles.md` and `specs/roadmap.md`.
 
 - **Explore → plan → code.** Ask Claude to read the relevant code first, then
   use plan mode (Shift+Tab) for non-trivial changes before implementing.
+- **Build independent work in parallel** with `parallel-implement`: a subagent
+  per item, or per independent part of one.
 - **Give it a way to check its work**: tests, a typecheck, a linter, a
   screenshot. Claude is far more reliable when it can run the feedback loop
   itself.

@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Retrospective over recent Claude Code sessions to make the repo easier for agents to navigate. Use when the user says retro, retrospective, review my last sessions, or asks where agents waste time searching or rely on out-of-date docs.
+description: Retrospective over recent Claude Code sessions to make the repo easier for agents to navigate. Use when the user says retro, retrospective, review my last sessions, or asks where agents waste time, repeat the same steps or rely on out-of-date docs.
 ---
 
 # Retro Procedure
@@ -33,6 +33,9 @@ For each session, note:
   usually missing or wrong navigation info.
 - **Repeated questions** across sessions: the same fact rediscovered more
   than once belongs in a doc.
+- **Repeated work**: run `bash .claude/skills/retro/repeats.sh 30`. It lists
+  command sequences used three or more times. Ignore ordinary habits such as
+  add, commit, push; keep multi-step jobs a person would want automated.
 
 Ignore one-off noise; a pattern needs two or more occurrences, or one costly
 one (10+ wasted calls).
@@ -52,10 +55,17 @@ Fixes should be the smallest change that removes the search, e.g.:
 - a skill `description` that lists the phrases users actually say;
 - renaming or moving a file whose name hides its purpose (ask first).
 
+For repeated work, propose the form that fits:
+
+- **script** in `claude/scripts/` if the steps are always the same;
+- **skill** if the steps need judgment;
+- **hook** if it must happen every time without being asked.
+
 Put new `README.md`/`CLAUDE.md` content in the matching part (Part 1 price
 optimization, Part 2 other best practices).
 
 ## 4. Apply
 
 After the user picks fixes, apply them, and re-check each edited doc claim
-against the code. Do not commit unless asked.
+against the code. Run a new script once to prove it works, then list it under
+`CLAUDE.md` → Commands. Do not commit unless asked.

@@ -1,0 +1,6 @@
+# What counts as production for .claude/hooks/guard-dangerous-commands.sh.
+# One extended regex per line, matched case-insensitively against the whole
+# command. Add your production hostnames, project refs and env names, e.g.:
+#   db\.example\.com
+#   supabase db push
+(^|[^a-z0-9])prod(uction)?([^a-z0-9]|$)

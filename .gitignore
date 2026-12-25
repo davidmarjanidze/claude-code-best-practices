@@ -6,3 +6,8 @@ package-lock.json
 .claude/settings.local.json
 .claude/handoff.md
 CLAUDE.local.md
+.claude/worktrees/
+
+# Local output of the cost log and ui-verify skill
+.claude/cost-log/
+.claude/ui-verify/

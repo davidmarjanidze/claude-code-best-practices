@@ -52,7 +52,8 @@ Then skip to step 6 (handoff).
 If there is no spec yet:
 
 1. Copy `specs/active/_template.md` to `specs/active/T-<id>-<slug>.md`, fill the
-   front matter (`status: Draft`, `created: <today>`).
+   front matter (`status: Draft`, `created: <today>`, `type` and `size` from the
+   backlog item).
 2. Remove the item from `specs/backlog.md`; add a row to `specs/progress.md` →
    In progress.
 

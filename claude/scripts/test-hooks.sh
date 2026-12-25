@@ -55,6 +55,49 @@ read_input() {
 [[ -z "$(read_input "$TMP/big.txt" '{"limit":100}' | "$GUARD")" ]] && pass "allows ranged read" || fail "allows ranged read"
 [[ -z "$(read_input "$TMP/small.txt" | "$GUARD")" ]] && pass "allows small file" || fail "allows small file"
 
+# Dangerous command guard
+DANGER="$ROOT/.claude/hooks/guard-dangerous-commands.sh"
+decision() { bash_input "$1" | env -u DATABASE_URL -u PGHOST -u MYSQL_HOST -u NODE_ENV -u RAILS_ENV -u APP_ENV ${2:+"$2"} "$DANGER" | jq -r '.hookSpecificOutput.permissionDecision'; }
+expect() { # deny|ask|"" command [ENV=value]
+  local got; got="$(decision "$2" "${3:-}")"
+  if [[ "$got" == "$1" ]]; then pass "guard ${1:-allows}: $2"; else fail "guard ${1:-allows}, got '${got}': $2"; fi
+}
+expect deny "git push --force"
+expect deny "git push -f origin main"
+expect deny "git push -uf origin main"
+expect deny "git push origin +main"
+expect deny "git -C /tmp/x push --force"
+expect deny "npm test && git push -f"
+expect deny "GIT_TRACE=1 git push -f 2>&1 | tail"
+expect deny 'bash -c "cd x && git push -f"'
+expect deny 'echo $(git push -f)'
+expect deny $'git push \\\n  --force'
+expect deny "git reset --hard && git push -f"
+expect ask "git push --force-with-lease"
+expect ask "git reset --hard HEAD~1"
+expect ask "git clean -fd"
+expect "" "git clean -nfd"
+expect "" "git reset --soft HEAD~1"
+expect "" "git push -u origin feat/T-012-fix"
+expect "" "rm -f x && git push"
+expect "" 'git commit -m "stop git push --force; git reset --hard"'
+expect "" $'git commit -F - <<\'EOF\'\ngit push --force is blocked\nEOF'
+expect "" 'grep -rn "git push --force" .'
+expect deny 'psql "$PROD_DATABASE_URL" -c "DROP TABLE users"'
+expect deny 'psql -h db.prod.example.com -c "truncate users"'
+expect deny 'echo "DROP TABLE users" | psql -h prod-db'
+expect deny $'psql -h prod-db <<SQL\nDELETE FROM users;\nSQL'
+expect deny 'docker exec prod-db psql -c "drop schema public"'
+expect deny "NODE_ENV=production npx prisma migrate deploy"
+expect deny "npm run db:migrate" "DATABASE_URL=postgres://db.prod.example.com/app"
+expect ask "psql -h prod-db -f cleanup.sql"
+expect "" 'psql -h localhost -c "DROP TABLE users"' "DATABASE_URL=postgres://db.prod.example.com/app"
+expect "" "npx prisma migrate dev"
+expect "" 'psql -h prod-db -c "SELECT * FROM users"'
+expect "" 'psql -h localhost -c "DROP TABLE products"'
+expect "" 'grep -r "DROP TABLE" prod/'
+expect "" "NODE_ENV=production npm run build"
+
 # Status line
 s="$(echo '{"model":{"display_name":"Opus"},"cost":{"total_cost_usd":1.234}}' | "$STATUS")"
 [[ "$s" == *"Opus"*'$1.23'* ]] && pass "status line shows cost" || fail "status line shows cost: $s"

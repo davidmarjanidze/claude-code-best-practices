@@ -5,7 +5,7 @@
 changelog.md, not here. Agents overwrite the Handoff section at the end of every session.
 -->
 
-_Last updated: YYYY-MM-DD_
+_Last updated: 2026-12-25_
 
 ## Current focus
 
@@ -27,3 +27,6 @@ _Last updated: YYYY-MM-DD_
 Where the last session stopped: what is half-done, uncommitted, or failing, and the
 exact next step. Overwrite this section each session; it is not a log.
 -->
+
+T-002 to T-006 are built, tested and committed. Next step: add real production
+hostnames to `.claude/production-patterns.txt`.

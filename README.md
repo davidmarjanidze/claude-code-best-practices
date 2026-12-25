@@ -44,11 +44,19 @@ in two parts:
 
 **Make spend visible**
 
-| #   | Technique         | Why it saves tokens                                                                       | Implemented in                                                 |
-| --- | ----------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 14  | Cost status line  | Live session cost, turning yellow/red past thresholds; people stop when they see it climb | [`.claude/statusline.sh`](.claude/statusline.sh)               |
-| 15  | Cost audit script | Shows what the repo adds to every request and which files are most expensive to read      | [`claude/scripts/cost-audit.sh`](claude/scripts/cost-audit.sh) |
-| 16  | Team habits guide | `/clear`, focused `/compact`, specific prompts, keeping the prompt cache warm             | [`claude/docs/habits.md`](claude/docs/habits.md)               |
+| #   | Technique         | Why it saves tokens                                                                       | Implemented in                                                                                        |
+| --- | ----------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 14  | Cost status line  | Live session cost, turning yellow/red past thresholds; people stop when they see it climb | [`.claude/statusline.sh`](.claude/statusline.sh)                                                      |
+| 15  | Cost audit script | Shows what the repo adds to every request and which files are most expensive to read      | [`claude/scripts/cost-audit.sh`](claude/scripts/cost-audit.sh)                                        |
+| 16  | Team habits guide | `/clear`, focused `/compact`, specific prompts, keeping the prompt cache warm             | [`claude/docs/habits.md`](claude/docs/habits.md)                                                      |
+| 17  | Cost per task     | Shows which specs, types and sizes of work are expensive                                  | [`cost-by-task.sh`](claude/scripts/cost-by-task.sh), [`.claude/statusline.sh`](.claude/statusline.sh) |
+
+**Search and repeat less**
+
+| #   | Technique            | Why it saves tokens                                              | Implemented in                                                                              |
+| --- | -------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 18  | Codebase map         | One short file shows where things live, instead of many searches | [`codebase-map.sh`](claude/scripts/codebase-map.sh), [the map](claude/docs/codebase-map.md) |
+| 19  | Script repeated work | A script does a recurring multi-step job in one call             | [`.claude/skills/retro/`](.claude/skills/retro/SKILL.md)                                    |
 
 ### Setup
 
@@ -149,11 +157,32 @@ The status line shows `model | $cost | ctx %`. Thresholds:
 A status line in project settings replaces each person's own; delete the
 `statusLine` block if your team prefers personal ones.
 
+#### Cost per task (17)
+
+The status line logs each session's running cost to `.claude/cost-log/`
+(gitignored, shared by all worktrees) under the task ID in the branch name, such
+as `feat/T-012-slug`. Other branches count as `untracked`; set `CLAUDE_TASK_ID`
+to override. `cost-by-task.sh` totals it by task, type and size. Headless runs
+are not logged: they have no status line.
+
+#### Codebase map (18)
+
+`codebase-map.sh` writes one line per directory (150 lines at most), without
+using a model. Purposes come from each directory's `README.md` or the first
+comment in its entry file. Pre-commit and CI fail when the map is out of date.
+Delete the map file to turn the check off.
+
+#### Script repeated work (19)
+
+`/retro` also finds command sequences used three or more times in recent
+sessions, and proposes a script, skill or hook for those worth automating.
+
 ### Verifying it works
 
 | Check                        | Command                                                                                   |
 | ---------------------------- | ----------------------------------------------------------------------------------------- |
 | All hooks + status line      | `./claude/scripts/test-hooks.sh`                                                          |
+| Scripts and CI checks        | `./claude/scripts/test-scripts.sh`                                                        |
 | Budget hook blocks big files | `head -c 30000 /dev/urandom \| base64 > big.txt && git add big.txt && git commit -m test` |
 | Whole-repo budget            | `./claude/scripts/check-file-tokens.sh --all`                                             |
 | What every request costs     | `./claude/scripts/cost-audit.sh`, then `/context` in Claude Code                          |
@@ -172,13 +201,14 @@ A status line in project settings replaces each person's own; delete the
 
 ### What's here
 
-| Path                             | Purpose                                                               |
-| -------------------------------- | --------------------------------------------------------------------- |
-| `CLAUDE.md`                      | Project memory loaded every session: commands, style, workflow rules. |
-| `specs/`                         | Source of truth: principles, roadmap, backlog, progress, specs, ADRs. |
-| `.claude/skills/implement-spec/` | Skill Claude loads when you ask it to implement or plan a spec task.  |
-| `.claude/skills/retro/`          | `/retro`: mines recent sessions for slow searches and stale docs.     |
-| `.claude/agents/`                | `code-reviewer`, `oss-researcher` and `test-runner` subagents.        |
+| Path                             | Purpose                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| `CLAUDE.md`                      | Project memory loaded every session: commands, style, workflow rules.            |
+| `specs/`                         | Source of truth: principles, roadmap, backlog, progress, specs, ADRs.            |
+| `.claude/skills/implement-spec/` | Skill Claude loads when you ask it to implement or plan a spec task.             |
+| `.claude/skills/retro/`          | `/retro`: mines recent sessions for slow searches, stale docs and repeated work. |
+| `.claude/skills/ui-verify/`      | Before/after screenshots for visual changes.                                     |
+| `.claude/agents/`                | `code-reviewer`, `oss-researcher` and `test-runner` subagents.                   |
 
 Use it in a new project by copying `CLAUDE.md`, `specs/` and `.claude/` into
 the project root, then filling in `specs/principles.md` and `specs/roadmap.md`.
@@ -231,6 +261,22 @@ the project root, then filling in `specs/principles.md` and `specs/roadmap.md`.
   `/fewer-permission-prompts`) instead of approving them one by one.
 - Keep destructive operations (push, deploy, delete) behind a prompt.
 - Never put secrets in `CLAUDE.md`, specs, or prompts.
+- A hook, [`guard-dangerous-commands.sh`](.claude/hooks/guard-dangerous-commands.sh),
+  denies force pushes and destructive SQL or migrations against production. It
+  asks you before `git reset --hard`, `git clean -f`, `--force-with-lease` and
+  running an SQL file against production.
+  - **Add your production hostnames** to
+    [`.claude/production-patterns.txt`](.claude/production-patterns.txt). By
+    default only the words `prod` and `production` count.
+  - It catches accidents, not everything: it can't see inside scripts, git
+    aliases or MCP tools. Keep branch protection and read-only production
+    credentials.
+
+### UI changes
+
+The `ui-verify` skill compares the affected pages before and after an edit, at
+mobile and desktop widths, using your project's Playwright. CI fails a PR that touches UI files unless its `## Screenshots` section
+has before and after images, or `N/A: <reason>`.
 
 ### Parallel work
 

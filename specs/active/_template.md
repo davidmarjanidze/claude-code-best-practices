@@ -1,6 +1,8 @@
 ---
 id: T-000
 title: Short title
+type: # feature | bug | chore | refactor | perf | security | spike | infra
+size: # S | M | L
 status: Draft # Draft | Approved | In progress | Blocked | Done | Dropped
 created: YYYY-MM-DD
 approved:
@@ -66,7 +68,7 @@ Criteria must be observable and testable. Use EARS or Given/When/Then.
 
 ### Testing strategy
 
-<!-- Which tests prove which acceptance criteria. -->
+<!-- Which tests prove which acceptance criteria. Visual changes: before/after screenshots (ui-verify skill). -->
 
 ### Rollout
 

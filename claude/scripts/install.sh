@@ -18,7 +18,7 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 echo "Installed:"
-echo "  - git hooks path -> .githooks (token budget + CLAUDE.md size check)"
+echo "  - git hooks path -> .githooks (token budget, CLAUDE.md size, codebase map)"
 echo "  - Claude Code settings, hooks, skills, and agents are loaded from .claude/"
 echo "Run ./claude/scripts/cost-audit.sh to see what this repo adds to every request."
 echo "Done."

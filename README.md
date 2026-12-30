@@ -175,7 +175,8 @@ Delete the map file to turn the check off.
 #### Script repeated work (19)
 
 `/retro` also finds command sequences used three or more times in recent
-sessions, and proposes a script, skill or hook for those worth automating.
+sessions, and proposes a script, skill or hook for those worth automating. It
+reads short session digests itself and splits long ones across Haiku subagents.
 
 ### Verifying it works
 
